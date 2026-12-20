@@ -1,0 +1,12 @@
+{
+  "note": "Real 2025-2026 openFDA cascades: a kit maker recalled kits because a component from its supplier was recalled. The BOM line is what the kit maker would have on file (supplier + plain description, no catalog numbers). upstream_event = the supplier's own recall; downstream_event = the kit maker's later recall.",
+  "cases": [
+    {"kit_maker": "Medline Industries", "supplier": "CONMED", "part": "AirSeal access port", "upstream_event": "98854", "downstream_event": "99888"},
+    {"kit_maker": "Cardinal Health", "supplier": "BD", "part": "Alaris pump infusion set", "upstream_event": "99298", "downstream_event": "100058"},
+    {"kit_maker": "Medline Industries", "supplier": "B. Braun Medical", "part": "IV administration set with check valve", "upstream_event": "97816", "downstream_event": "98154"},
+    {"kit_maker": "Medline Industries", "supplier": "Zimmer Biomet", "part": "Bone cement mixing bowl and spatula", "upstream_event": "98665", "downstream_event": "99318"},
+    {"kit_maker": "Medline Industries", "supplier": "Bard", "part": "Silastic Foley catheter", "upstream_event": "98716", "downstream_event": "99301"},
+    {"kit_maker": "AVID Medical", "supplier": "Medline", "part": "Namic angiographic manifold", "upstream_event": "98735", "downstream_event": "99339"},
+    {"kit_maker": "Medline Industries", "supplier": "Ferndale Laboratories", "part": "Mastisol liquid adhesive", "upstream_event": "98035", "downstream_event": "98226"}
+  ]
+}

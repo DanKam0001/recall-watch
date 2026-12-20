@@ -1,0 +1,150 @@
+modules:
+  jira:globalPage:
+    - key: recall-watch-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Recall Watch
+  scheduledTrigger:
+    - key: recall-watch-daily
+      function: scheduled-sync
+      interval: day
+  consumer:
+    - key: recall-sync-consumer
+      queue: recall-sync-queue
+      function: sync-worker
+  rovo:agent:
+    - key: recall-watch-agent
+      name: Recall Watch
+      description: Checks public FDA device recalls against your parts list and suppliers, explains each match and opens CAPA tickets in Jira.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Which recalls need review?
+        - What's our exposure to Medline?
+        - Explain the highest-confidence recall match
+        - Open a CAPA for the top recall
+      actions:
+        - list-recall-matches
+        - get-recall-match
+        - find-supplier-exposure
+        - create-capa
+  rovo:mcp:
+    - key: recall-watch-mcp
+      name: Recall Watch MCP
+      tools:
+        - list-recall-matches
+        - get-recall-match
+        - find-supplier-exposure
+  action:
+    - key: list-recall-matches
+      name: List recall matches
+      function: list-matches
+      actionVerb: GET
+      description: Lists FDA device recalls that match the company's parts, suppliers or own device types, with confidence and review status. Filter by level, review status, supplier or product.
+      inputs:
+        level:
+          title: Level
+          type: string
+          required: false
+          description: "high, review or any (default any)"
+        status:
+          title: Review status
+          type: string
+          required: false
+          description: "new (default), capa, dismissed or any"
+        supplier:
+          title: Supplier
+          type: string
+          required: false
+          description: Optional supplier or recalling firm name to filter by
+        product:
+          title: Product
+          type: string
+          required: false
+          description: Optional name of one of the company's own products
+    - key: get-recall-match
+      name: Get recall match
+      function: get-match
+      actionVerb: GET
+      description: Returns the full detail of one recall match - FDA reason, root cause, firm action, why it was flagged, the company's affected parts and products, review status, Jira CAPA key, and the Jira work already linked to each affected product.
+      inputs:
+        recallId:
+          title: Recall id
+          type: string
+          required: true
+          description: The recallId (FDA recall event number) from list-recall-matches
+    - key: find-supplier-exposure
+      name: Find supplier exposure
+      function: supplier-exposure
+      actionVerb: GET
+      description: For one supplier, lists the parts the company buys from them, which of its products use those parts, and any recall matches involving that supplier.
+      inputs:
+        supplier:
+          title: Supplier
+          type: string
+          required: true
+          description: Supplier name, e.g. Medline or B. Braun
+    - key: create-capa
+      name: Create CAPA ticket
+      function: create-capa-fn
+      actionVerb: CREATE
+      description: Opens a CAPA work item in Jira for one recall match, with the FDA details, why it was flagged and the affected parts. Only use after the user asks for it.
+      inputs:
+        recallId:
+          title: Recall id
+          type: string
+          required: true
+          description: The recallId from list-recall-matches
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key; defaults to the project set in Recall Watch settings
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: scheduled-sync
+      handler: index.scheduledSync
+    - key: sync-worker
+      handler: index.syncWorker
+      timeoutSeconds: 900
+    - key: list-matches
+      handler: index.listMatches
+    - key: get-match
+      handler: index.getMatch
+    - key: supplier-exposure
+      handler: index.supplierExposure
+    - key: create-capa-fn
+      handler: index.createCapa
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: agent-prompt
+    path: src/prompts
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+    - read:graph:issue:jira
+    - read:graph:user:atlassian
+  external:
+    fetch:
+      backend:
+        - address: api.fda.gov
+          inScopeEUD: false
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 512
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/90a36567-1515-4bbd-b8eb-ae11c252a1a3
+  rovo:
+    tag: recall
+    description: Matches FDA device recalls to your parts and suppliers, and opens CAPAs in Jira with the evidence.
+    keywords:
+      - fda-recalls
+      - capa
+      - medical-devices
+      - suppliers

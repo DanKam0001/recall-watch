@@ -1,0 +1,12 @@
+node_modules/
+.forge/
+data/
+scripts/
+docs/FORGE_BRIEF.md
+app/AGENTS.md
+*.log
+.env
+.env.*
+*.mp4
+.DS_Store
+Thumbs.db

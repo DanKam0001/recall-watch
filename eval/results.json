@@ -1,0 +1,135 @@
+{
+  "recalls_scanned": 5840,
+  "cases": 7,
+  "flagged": 7,
+  "avg_other_alerts_per_part_2yrs": 3.7,
+  "rows": [
+    {
+      "case": "CONMED AirSeal access port -> Medline Industries",
+      "flagged": true,
+      "level": "high",
+      "confidence": 0.85,
+      "reason": "Recalled by your supplier CONMED (FDA lists the firm as \"ConMed Corporation\"); recall describes the same kind of item (airseal, access, port)",
+      "upstream_posted": "2026-06-17",
+      "downstream_initiated": "2026-08-31",
+      "downstream_posted": "2026-10-15",
+      "days_before_kit_recall_initiated": 75,
+      "days_before_kit_recall_posted": 120,
+      "other_alerts": 0,
+      "other_sample": []
+    },
+    {
+      "case": "BD Alaris pump infusion set -> Cardinal Health",
+      "flagged": true,
+      "level": "high",
+      "confidence": 0.85,
+      "reason": "Recalled by your supplier BD (FDA lists the firm as \"BD SWITZERLAND SARL\"); recall describes the same kind of item (alaris, pump, infusion)",
+      "upstream_posted": "2026-09-15",
+      "downstream_initiated": "2026-09-24",
+      "downstream_posted": "2026-11-02",
+      "days_before_kit_recall_initiated": 9,
+      "days_before_kit_recall_posted": 48,
+      "other_alerts": 10,
+      "other_sample": [
+        "97871 high CareFusion 303, Inc. | BD Alaris\" Pump Module model 8100",
+        "97669 high CareFusion 303, Inc. | BD Alaris infusion Pump Module 8100, REF: 8100;",
+        "97519 high CareFusion 303, Inc. | BD Alaris Pump Infusion Sets for the following reference numbers:",
+        "97067 high CareFusion 303, Inc. | BD Alaris Pump Module Model, 8100 with Guardrails, Suite MX software v",
+        "96737 high BD SWITZERLAND SARL | Alaris Pump Infusion Set: SmartSite Bag Access Non-Vented Bonded Texiu",
+        "96323 high CareFusion 303, Inc. | BD Alaris Systems Manager , REF 9601 Infusion Safety Management Softwa",
+        "96069 high CareFusion 303, Inc. | BD Alaris Pump Module REF 8100",
+        "99096 review Bard Access Systems, Inc. | OTP5000 THORA/PARA TRAY, 5FR, NON-VALVED"
+      ]
+    },
+    {
+      "case": "B. Braun Medical IV administration set with check valve -> Medline Industries",
+      "flagged": true,
+      "level": "high",
+      "confidence": 0.85,
+      "reason": "Recalled by your supplier B. Braun Medical (FDA lists the firm as \"B Braun Medical Inc\"); recall describes the same kind of item (administration, valve)",
+      "upstream_posted": "2025-11-26",
+      "downstream_initiated": "2025-11-26",
+      "downstream_posted": "2026-01-12",
+      "days_before_kit_recall_initiated": 0,
+      "days_before_kit_recall_posted": 47,
+      "other_alerts": 3,
+      "other_sample": [
+        "100281 high B Braun Medical Inc | CARESITE MICRO NR SMBORE EXT SET 8",
+        "99879 review B Braun Medical Inc | B Braun SAFSITE Injection Site, RV1000NC SAFSITE VALVE W/O EXTRA CAP. ",
+        "96293 review B Braun Medical Inc | Introcan Safety 3 Closed IV Catheter 22 Ga. x 1 in., PUR, Winged. Pass"
+      ]
+    },
+    {
+      "case": "Zimmer Biomet Bone cement mixing bowl and spatula -> Medline Industries",
+      "flagged": true,
+      "level": "high",
+      "confidence": 0.85,
+      "reason": "Recalled by your supplier Zimmer Biomet (FDA lists the firm as \"Zimmer, Inc.\"); recall describes the same kind of item (mixing, bowl, spatula)",
+      "upstream_posted": "2026-04-24",
+      "downstream_initiated": "2026-06-10",
+      "downstream_posted": "2026-07-15",
+      "days_before_kit_recall_initiated": 47,
+      "days_before_kit_recall_posted": 82,
+      "other_alerts": 0,
+      "other_sample": []
+    },
+    {
+      "case": "Bard Silastic Foley catheter -> Medline Industries",
+      "flagged": true,
+      "level": "high",
+      "confidence": 0.85,
+      "reason": "Recalled by your supplier Bard (FDA lists the firm as \"C.R. Bard Inc\"); recall describes the same kind of item (silastic, foley, catheter)",
+      "upstream_posted": "2026-05-21",
+      "downstream_initiated": "2026-06-08",
+      "downstream_posted": "2026-07-23",
+      "days_before_kit_recall_initiated": 18,
+      "days_before_kit_recall_posted": 63,
+      "other_alerts": 3,
+      "other_sample": [
+        "98840 high C.R. Bard Inc | Products that contain the Pericare Wipes:",
+        "97273 high C.R. Bard Inc | SureStep Foley Tray System Bardex I.C. Complete Care Infection Control",
+        "97041 high C.R. Bard Inc | Bardex Lubri-Sil I.C. 400-series Temperature Sensing Silver/Hydrogel C"
+      ]
+    },
+    {
+      "case": "Medline Namic angiographic manifold -> AVID Medical",
+      "flagged": true,
+      "level": "high",
+      "confidence": 0.85,
+      "reason": "Recalled by your supplier Medline (FDA lists the firm as \"Medline Industries, LP\"); recall describes the same kind of item (namic, angiographic, manifold)",
+      "upstream_posted": "2026-05-08",
+      "downstream_initiated": "2026-04-30",
+      "downstream_posted": "2026-07-31",
+      "days_before_kit_recall_initiated": -8,
+      "days_before_kit_recall_posted": 84,
+      "other_alerts": 8,
+      "other_sample": [
+        "98599 high Medline Industries, LP | Medline Namic Guidewires:",
+        "98598 high Medline Industries, LP | NAMIC Angiographic Syringe, labeled as follows:",
+        "99337 review Medical Action Industries, Inc. 306 | Pack Angiography NCMC 3/Cs BANNER, REF: NCAG62I, containing Medline Na",
+        "99336 review Boston Scientific Corporation | Rapid Refill Continuous Injection System, UPN M00566001",
+        "98741 review Windstone Medical Packaging, Inc. | Custom Convenience Kit containing recalled Medline Namic Angiographic ",
+        "98720 review American Contract Systems Inc | Convenience kits containing Medline Namic Angiographic Control Syringe",
+        "98601 review Medline Industries, LP | Medline Convenience Kits containing select SKUs of 10mL Polycarbonate ",
+        "96367 review MEDLINE INDUSTRIES, LP - Northfield | namic convenience kits labeled as:"
+      ]
+    },
+    {
+      "case": "Ferndale Laboratories Mastisol liquid adhesive -> Medline Industries",
+      "flagged": true,
+      "level": "high",
+      "confidence": 0.85,
+      "reason": "Recalled by your supplier Ferndale Laboratories (FDA lists the firm as \"Ferndale Laboratories, Inc.\"); recall describes the same kind of item (mastisol, liquid, adhesive)",
+      "upstream_posted": "2025-12-31",
+      "downstream_initiated": "2025-12-12",
+      "downstream_posted": "2026-01-28",
+      "days_before_kit_recall_initiated": -19,
+      "days_before_kit_recall_posted": 28,
+      "other_alerts": 2,
+      "other_sample": [
+        "99699 review Custom Interventional Pain Management, LLC | Brand Name: Ferndale Laboratories; Medline; Custom Interventional Pain",
+        "98862 review B Braun Medical Inc | Brand Name: B. BRAUN MEDICAL INC"
+      ]
+    }
+  ]
+}
