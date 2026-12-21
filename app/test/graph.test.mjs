@@ -69,3 +69,10 @@ test('graph query: company_operation name, no kinds filter, site id from context
   assert.equal(cloudIdOf({ cloudId: 'abc' }), 'abc');
   assert.equal(cloudIdOf({ installContext: 'ari:cloud:jira::site/xyz' }), 'xyz');
 });
+
+test('each row says whether the Teamwork Graph or only the Jira links returned it', () => {
+  const fields = { issuelinks: [{ type: { outward: 'blocks' }, outwardIssue: { key: 'PROC-9', fields: { summary: 'Order 1' } } }] };
+  const graph = itemsFrom({ jiraWorkItemHierarchy: { edges: [node('QMS-5', 'Supplier audit')] } }, relationsOf(fields));
+  const merged = mergeWork(graph, jiraNeighbours(fields));
+  assert.deepEqual(merged.map(i => [i.key, i.via]), [['QMS-5', 'graph'], ['PROC-9', 'jira']]);
+});

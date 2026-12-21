@@ -162,13 +162,14 @@ function ProductWork({ id, capaKey }) {
             {p.error ? <Text size="small" color="color.text.warning">{p.error}</Text> : null}
             {p.graphDown ? <Text size="small" color="color.text.subtle">{'The Teamwork Graph didn\'t answer just now, so this shows only the record\'s direct links.'}</Text> : null}
             {!p.error && !p.items.length ? <Text size="small" color="color.text.subtle">Nothing linked to this product yet.</Text> : null}
+            {p.items.length ? <Text size="small" color="color.text.subtle">{`${p.items.filter(i => i.via === 'graph').length} of ${p.items.length} from the Teamwork Graph`}</Text> : null}
             {p.items.map(it => (
               <Inline key={it.key} space="space.100" alignBlock="center" shouldWrap>
                 <Lozenge appearance={it.done ? 'success' : it.cat === 'indeterminate' ? 'inprogress' : 'default'}>{it.status || '?'}</Lozenge>
                 {it.capa ? <Lozenge appearance="moved">{it.key === capaKey ? 'This CAPA' : 'CAPA'}</Lozenge> : null}
                 <Link href={`/browse/${it.key}`} openNewTab>{it.key}</Link>
                 <Box><Text size="small">{clip(it.summary, 90)}</Text></Box>
-                <Box><Text size="small" color="color.text.subtle">{[it.relation, it.assignee].filter(Boolean).join(' · ')}</Text></Box>
+                <Box><Text size="small" color="color.text.subtle">{[it.relation, it.assignee, it.via === 'jira' ? 'Jira link only' : 'Teamwork Graph'].filter(Boolean).join(' · ')}</Text></Box>
               </Inline>
             ))}
           </Stack>

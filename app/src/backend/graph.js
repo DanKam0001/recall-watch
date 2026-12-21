@@ -28,8 +28,10 @@ export function relationsOf(fields) {
   return rel;
 }
 
-const item = ({ key, summary, status, cat, type, assignee, relation }) => ({ key, summary: summary || '', status: status || '',
-  cat: cat || null, done: cat === 'done', assignee: assignee || null, type: type || null, relation: relation || 'linked',
+// `via` says where a row came from: 'graph' (the Teamwork Graph answered with it) or 'jira' (only the record's own
+// Jira links had it), so the panel can show which is which.
+const item = ({ key, summary, status, cat, type, assignee, relation, via }) => ({ key, summary: summary || '', status: status || '',
+  cat: cat || null, done: cat === 'done', assignee: assignee || null, type: type || null, relation: relation || 'linked', via: via || 'graph',
   capa: /^CAPA\b/i.test(summary || '') || /\bCAPA\b/i.test(type || '') });
 
 // Flatten one graph answer into a list, open work before done work, CAPAs flagged.
@@ -56,7 +58,7 @@ export function jiraNeighbours(fields) {
     fields?.parent,
   ].filter(i => i?.key);
   return raw.map(i => item({ key: i.key, summary: i.fields?.summary, status: i.fields?.status?.name,
-    cat: i.fields?.status?.statusCategory?.key, type: i.fields?.issuetype?.name, relation: rel.get(i.key) }));
+    cat: i.fields?.status?.statusCategory?.key, type: i.fields?.issuetype?.name, relation: rel.get(i.key), via: 'jira' }));
 }
 
 export function mergeWork(graphItems, jiraItems) {
