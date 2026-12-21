@@ -29,7 +29,8 @@ have those yet, so the app can make them for you:
    `labels = recall-watch-demo` and delete them afterwards.
 2. Open **To review**, then **Review** on a high-confidence match. Under **Work already linked to these products** you
    see the product record and the order and lot hanging off it. The app reads this from the Teamwork Graph, plus
-   each record's Jira links, as you.
+   each record's Jira links, as you. Each row says where it came from ("Teamwork Graph" or "Jira link only"), and
+   the panel counts how many rows the graph returned.
 
 ## 4. Open a CAPA (30 seconds)
 
