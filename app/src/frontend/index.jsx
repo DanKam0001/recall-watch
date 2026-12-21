@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ForgeReconciler, {
   Box, Button, DynamicTable, EmptyState, FilePicker, Heading, Inline, Label, Link, List, ListItem, LoadingButton,
   Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, SectionMessage, Select, Spinner,
-  Stack, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, User, xcss, HorizontalBarChart,
+  Stack, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, User, xcss, HorizontalBarChart, Icon,
 } from '@forge/react';
 import { call, clip } from './common';
 import { GateTab } from './gateBoard';
@@ -126,11 +126,101 @@ function MatchTable({ rows, onOpen, emptyText, showStatus }) {
   );
 }
 
+// ---------- reach: recall -> parts -> kits -> lots -> waiting work ----------
+const reachBox = xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: '8px',
+  padding: 'space.150', width: '146px', minHeight: '124px', backgroundColor: 'elevation.surface.raised' });
+const reachHot = xcss({ borderColor: 'color.border.danger', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: '8px',
+  padding: 'space.150', width: '146px', minHeight: '124px', backgroundColor: 'color.background.danger' });
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// Where one lot stands against this recall (not against every recall): the gate's check, read per recall.
+function lotFate(lot, recallId) {
+  const mine = (lot.checks || []).filter(c => String(c.recallId) === String(recallId));
+  if (mine.some(c => c.hold === 'hard')) return lot.done ? 'shipped' : 'held';
+  if (mine.length) return lot.done ? 'shipped-check' : 'person';
+  return 'clear';
+}
+
+function ReachStep({ label, hot, children }) {
+  return (
+    <Box xcss={hot ? reachHot : reachBox}>
+      <Stack space="space.050">
+        <Text size="small" weight="semibold" color="color.text.subtle">{label}</Text>
+        {children}
+      </Stack>
+    </Box>
+  );
+}
+
+const Arrow = () => <Icon glyph="arrow-right" label="leads to" color="color.icon.subtle" />;
+
+function Reach({ m, w, err }) {
+  const kits = m.products || [];
+  const lots = w?.lots || [];
+  const fates = lots.map(l => lotFate(l, m.id));
+  const count = f => fates.filter(x => x === f).length;
+  const hit = lots.filter((l, i) => fates[i] !== 'clear');
+  const held = count('held'), shipped = count('shipped'), shippedCheck = count('shipped-check'), person = count('person'), clear = count('clear');
+  const lotKeys = new Set(lots.map(l => l.key));
+  const items = [...new Map((w?.products || []).flatMap(p => p.items || []).map(i => [i.key, i])).values()];
+  const orders = items.filter(i => !i.done && !i.capa && !lotKeys.has(i.key) && /order/i.test(`${i.summary} ${i.type || ''}`));
+  const capaKeys = new Set(items.filter(i => i.capa && !i.done).map(i => i.key));
+  const ownCapa = m.state?.status === 'capa' && m.state?.jiraKey ? m.state.jiraKey : null;
+  if (ownCapa) capaKeys.add(ownCapa);
+  const capaLine = !capaKeys.size ? 'No CAPA open yet' : ownCapa ? `CAPA ${ownCapa} open${capaKeys.size > 1 ? ` (+${capaKeys.size - 1} more)` : ''}` : `${plural(capaKeys.size, 'CAPA')} already open`;
+  const loading = !w && !err;
+  return (
+    <Stack space="space.100">
+      <Heading size="xsmall">How far this recall reaches</Heading>
+      <Inline space="space.050" alignBlock="center" shouldWrap>
+        <ReachStep label="FDA recall">
+          <Text weight="semibold">{clip(m.firm, 40)}</Text>
+          <Text size="small">{`Recall ${m.event || m.id}`}</Text>
+          <Text size="small">{`Posted ${m.posted}`}</Text>
+        </ReachStep>
+        <Arrow />
+        <ReachStep label="Your parts">
+          <Text weight="semibold">{m.parts.length ? plural(m.parts.length, 'part') : 'Same device type'}</Text>
+          <Text size="small">{m.parts.length ? clip(`${m.parts[0].description} (${m.parts[0].supplier})`, 60) : 'no single part'}</Text>
+        </ReachStep>
+        <Arrow />
+        <ReachStep label="Your kits">
+          <Text weight="semibold">{plural(kits.length, 'kit')}</Text>
+          <Text size="small">{clip(kits.join(', '), 60)}</Text>
+        </ReachStep>
+        <Arrow />
+        <ReachStep label="Kit lots in Jira" hot={held + shipped > 0}>
+          {loading ? <Inline space="space.050" alignBlock="center"><Spinner size="small" label="Checking lots" /><Text size="small">Checking…</Text></Inline> : null}
+          {!loading && (err || w?.noKeys || !w?.products?.length) ? <Text size="small">{err ? 'Couldn\'t read' : 'No Jira record linked to these kits'}</Text> : null}
+          {!loading && w?.products?.length ? (
+            <Stack space="space.050">
+              <Text weight="semibold">{plural(lots.length, 'lot release')}</Text>
+              {held ? <Lozenge appearance="removed" isBold>{`${held} held at the gate`}</Lozenge> : null}
+              {shipped ? <Lozenge appearance="removed">{`${shipped} already shipped`}</Lozenge> : null}
+              {person + shippedCheck ? <Lozenge appearance="moved">{`${person + shippedCheck} ${person + shippedCheck === 1 ? 'needs' : 'need'} a person`}</Lozenge> : null}
+              {clear ? <Lozenge appearance="success">{`${clear} clear`}</Lozenge> : null}
+              {hit.length ? <Inline space="space.075" shouldWrap>{hit.slice(0, 3).map(l => <Link key={l.key} href={`/browse/${l.key}`} openNewTab>{l.key}</Link>)}</Inline> : null}
+              {w.lotProblem ? <Text size="small" color="color.text.subtle">{`Lots not checked: ${clip(w.lotProblem, 70)}`}</Text> : null}
+            </Stack>
+          ) : null}
+        </ReachStep>
+        <Arrow />
+        <ReachStep label="Waiting on it">
+          {loading ? <Text size="small">…</Text> : (
+            <Stack space="space.050">
+              <Text weight="semibold">{plural(orders.length, 'open order')}</Text>
+              <Text size="small">{capaLine}</Text>
+            </Stack>
+          )}
+        </ReachStep>
+      </Inline>
+      <Text size="small" color="color.text.subtle">{'Walked from each kit\'s Jira record through the Teamwork Graph, as you. Every lot release found runs through the release gate\'s own check against this recall.'}</Text>
+    </Stack>
+  );
+}
+
 // ---------- linked work (Teamwork Graph) ----------
-function ProductWork({ id, capaKey }) {
-  const [w, setW] = useState(null);
-  const [err, setErr] = useState(null);
-  useEffect(() => { call('getProductWork', { id }).then(setW).catch(e => setErr(e.message)); }, [id, capaKey]);
+function ProductWork({ w, err, capaKey }) {
   if (err) return <Text size="small" color="color.text.subtle">{`Couldn't read linked work: ${err}`}</Text>;
   if (!w) {
     return (
@@ -214,6 +304,10 @@ function Detail({ id, onClose, onChanged, dismissReasons, settings, projects }) 
   const [project, setProject] = useState(settings.capaProject ? { label: settings.capaProject, value: settings.capaProject } : null);
 
   useEffect(() => { call('getMatch', { id }).then(setM).catch(e => setErr(e.message)); }, [id]);
+  const capaKey = m?.state?.jiraKey || null;
+  const [work, setWork] = useState(null);
+  const [workErr, setWorkErr] = useState(null);
+  useEffect(() => { setWork(null); setWorkErr(null); call('getProductWork', { id }).then(setWork).catch(e => setWorkErr(e.message)); }, [id, capaKey]);
 
   const act = async (name, payload) => {
     setBusy(true); setErr(null);
@@ -241,13 +335,14 @@ function Detail({ id, onClose, onChanged, dismissReasons, settings, projects }) 
             <SectionMessage appearance={m.level === 'high' ? 'warning' : 'information'} title="Why Recall Watch flagged this">
               <List type="unordered">{m.reasons.map((r, i) => <ListItem key={i}>{r}</ListItem>)}</List>
             </SectionMessage>
+            <Reach m={m} w={work} err={workErr} />
             <Stack space="space.100">
               <Heading size="xsmall">Your affected parts</Heading>
               {m.parts.length ? (
                 <List type="unordered">{m.parts.map(p => <ListItem key={p.id}>{`${p.id}: ${p.description} (${p.supplier}), used in ${p.product}`}</ListItem>)}</List>
               ) : <Text>{`No single part: the recall is for the same FDA device type as your product${m.products.length > 1 ? 's' : ''} ${m.products.join(', ')}.`}</Text>}
             </Stack>
-            <ProductWork id={id} capaKey={st.jiraKey || null} />
+            <ProductWork w={work} err={workErr} capaKey={capaKey} />
             <Stack space="space.100">
               <Heading size="xsmall">What FDA says</Heading>
               <Box xcss={quote}><Stack space="space.100">

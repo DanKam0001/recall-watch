@@ -3,7 +3,7 @@
 Recall Watch is a Jira app for companies that assemble medical kits from other companies' parts: procedure packs, IV
 start kits, catheter trays. When a supplier's part is recalled, every kit lot built with it is at risk. Recall Watch
 checks each new FDA device and drug recall against your parts list and suppliers, tells you why a recall matched, and
-shows the Jira work already linked to the affected product. When someone tries to release a kit lot in Jira that
+follows it through the Teamwork Graph to your kits, their lot releases and the open orders waiting on them. When someone tries to release a kit lot in Jira that
 contains a recalled component lot, the release is stopped.
 
 - **Install:** [installation link](https://developer.atlassian.com/console/install/90a36567-1515-4bbd-b8eb-ae11c252a1a3?signature=AYABeIU%2FAzCGcFrY6igSF6Pypq4AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBkQzHxVPulGxjbUVUyttnKgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDA7mRZNqriBDOoyGvwIBEIA7henfLazPd0eBHzxAQdm%2B38NCDmrIkYXhzus2HF8YNQybQblgySuPgTKc56kEjRYT0NNF9tpHmsFlWfoAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF0OTBU52Lk3EKw2O2HhsBAAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMv4jD%2FHdKGTBFyUaSAgEQgDs3tb%2FyaLntzP8Zv74mOcv9zzv7XcmhapG26Hg5PolW1O6SgVmOtWk21MScffAsdKGBm8V8T6UCcQyJ3QAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXnq95lz1ATV59iGC%2B1A8woAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyzD8r%2FPOFCBRAMOE4CARCAOy8u7632m4%2FPUcdHO%2BEDEmk3cnh9WMQ%2BXXsUO0MzOZhxlKiQ34UHfl9DIjUT1TrklOJw8TqGhXF0WYX9AgAAAAAMAAAQAAAAAAAAAAAAAAAAAMcaksRVFUbDpMwkFY6ueEP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ326LfRCX4Z7640K938jUg%2FY9dv9bzkONQ66jRrbQYIs%2BwNSytAe5D2dqkP83ZnaWAzL6YQDyZEERpwLGv%2FVcdXqc%3D&product=jira) (Jira Cloud; the installer needs site admin, and an org admin approves it)
@@ -32,7 +32,8 @@ the part, with no catalogue numbers. The cases are in [eval/cascades.json](eval/
 | A plain search for the supplier's name | 49 of 67, with 19 alerts per part in two years. Recall Watch: 3.8 |
 | Time from FDA posting the supplier's recall to FDA posting the kit recall | median 39 days |
 
-The honest limit: kit makers often start their recall before FDA posts it. Measured against the day the kit maker
+In 56 of the 60 flagged chains, FDA posted the supplier's recall before it posted the kit recall, a median of 39 days
+earlier. Kit makers often start their recall before FDA posts it, though. Measured against the day the kit maker
 started its recall, the supplier's recall was public first in 23 of the 60 flagged chains, with a median of 18 days' warning in those
 (range 1 to 117). Across all 60 the median is 6 days after the start. So Recall Watch doesn't promise to be first. It makes sure the link between the two recalls isn't
 missed, and that no lot with a recalled component is released while the team works it out.
@@ -43,16 +44,19 @@ component; and a Barco network adapter.
 
 ## What it does
 
-1. **Parts list.** Upload a CSV (your product, part description, supplier, and optionally the supplier part number and
-   the product's Jira key) or try the sample list.
+1. **Parts list.** Upload a CSV (your product, part description, supplier, and optionally the supplier part number,
+   the product's Jira key and a `supplier_aliases` column with your own names for the supplier, separated by `;`) or
+   try the sample list.
 2. **Daily check.** A scheduled trigger reads new openFDA device recalls and drug enforcement reports. The matcher
    scores each recall against your parts by supplier name (with aliases such as "BD" for "Becton Dickinson", and
    company families such as C.R. Bard and CareFusion under BD), part numbers, descriptions weighted by word rarity
    across 5,840 recalls, and FDA product codes. Each match says why in plain words.
 3. **Review.** To review, CAPA opened and Dismissed tabs. Each match shows the FDA reason, the root cause, your affected
    parts, and a lot check: type a lot number and see whether it is on FDA's list.
-4. **Linked work.** The app reads the Teamwork Graph as the signed-in user. It shows the work items already linked
-   to the affected product's Jira record: open orders, lot releases, earlier CAPAs.
+4. **How far it reaches.** The app reads the Teamwork Graph as the signed-in user and follows the recall through your
+   own records: your parts, the kits they go into, those kits' lot releases (each run through the release gate's own
+   check) and the open orders waiting on them. Below that it lists the work items already linked to each affected
+   product's Jira record (orders, lot releases, earlier CAPAs), each labelled with where it came from.
 5. **CAPA.** One click creates a Jira work item with the evidence and links it to the product records.
 6. **Release gate.** Add the "Recall Watch release gate" rule to the workflow transition that releases a kit lot. The
    rule reads the component lots written in the work item and the products it is linked to, then:
@@ -82,7 +86,7 @@ component; and a Barco network adapter.
 | Lot panel | UI Kit `jira:issueContext` with a status badge; lots and sign-offs are saved as the signed-in user |
 | Rovo agent | `rovo:agent` with five actions: check a lot before release, list matches, explain a match, supplier exposure, create CAPA (asks first) |
 | MCP server | `rovo:mcp` exposes three read-only tools to any MCP client through Atlassian's MCP server |
-| Linked work | Teamwork Graph `jiraWorkItemHierarchy`, read as the user, plus Jira issue links |
+| Reach and linked work | Teamwork Graph `jiraWorkItemHierarchy`, read as the user, plus Jira issue links; lots found are judged by the gate's code |
 | CAPA | Jira REST: create work item, issue links |
 
 All processing runs on Forge. There is no developer server.
@@ -95,7 +99,7 @@ app/                 Forge app (deploy from here)
   src/engine/        matcher, lot lists, release-gate rules, CSV parser: pure JavaScript with no Forge imports
   src/backend/       openFDA sync, release gate, Jira, Teamwork Graph, storage, Rovo actions
   src/frontend/      UI Kit app page and work item panel
-  test/              node --test unit tests (63)
+  test/              node --test unit tests (66)
 eval/                replay of 80 real recall chains (fetch_data.mjs downloads the openFDA device and drug data)
 demo/                a sample parts list with Jira keys
 docs/                judge setup and privacy policy

@@ -166,6 +166,37 @@ async function gateRecords() {
   return out;
 }
 
+// Every lot release around some products' records (as the Teamwork Graph returned them), run through the same check the
+// workflow rule uses, including lots that already went out. Work items that aren't lot releases are left out.
+async function judgeNearby(work, basis, signatureOf) {
+  const near = new Map();
+  for (const p of work) for (const i of p.items) if (!i.capa && !near.has(i.key)) near.set(i.key, { ...i, product: p.product });
+  const keys = [...near.keys()].slice(0, 100);
+  if (!keys.length) return [];
+  const r = await api.asUser().requestJira(route`/rest/api/3/issue/bulkfetch`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ issueIdsOrKeys: keys, fields: FIELDS.split(',') }) });
+  if (!r.ok) refuse(`Jira returned ${r.status} while reading the linked lots.`);
+  const lots = [];
+  for (const raw of (await r.json()).issues || []) {
+    const issue = readIssue(raw);
+    const v = await evaluate(issue, basis, await signatureOf(issue.key));
+    if (v.state === 'out') continue;
+    const product = near.get(issue.key).product;
+    const waiting = work.find(w => w.product === product)?.items.filter(i => !i.done && /block/i.test(i.relation) && i.key !== issue.key) || [];
+    lots.push({ key: issue.key, summary: issue.summary, status: issue.status, done: issue.done, product, state: v.state, headline: v.headline,
+      checks: v.checks.filter(c => c.hold).map(c => ({ recallId: c.recallId, partId: c.partId, part: c.part, listed: c.listed, why: c.why, hold: c.hold, firm: c.firm, supplier: c.supplier })),
+      orders: waiting.map(i => ({ key: i.key, summary: i.summary })) });
+  }
+  return lots;
+}
+
+// One recall's reach: the lot releases around its products, judged like the dashboard does. A data problem (no parts
+// list, stale FDA check) is returned rather than thrown, so the rest of the view still shows.
+export async function reachLots(work) {
+  const basis = await loadBasis();
+  if (basis.problem) return { lots: [], problem: basis.problem };
+  return { lots: await judgeNearby(work, basis, async key => (await getGateRecord(key)).signature) };
+}
+
 // Dashboard: start from each product with a live recall, walk the Teamwork Graph from its record to the lots and orders
 // around it, then run the same check on every lot, including the ones that already went out.
 export async function gateBoard(cloudId) {
@@ -180,27 +211,7 @@ export async function gateBoard(cloudId) {
   for (const p of basis.parts) if (p.jiraKey && recallsOf.has(p.product) && !keyOf.has(p.product)) keyOf.set(p.product, String(p.jiraKey).trim().toUpperCase());
   const targets = [...keyOf].map(([name, jiraKey]) => ({ name, jiraKey })).sort((a, b) => recallsOf.get(b.name) - recallsOf.get(a.name));
   const work = await productWork(targets, cloudId, 12);
-
-  const near = new Map();
-  for (const p of work) for (const i of p.items) if (!i.capa && !near.has(i.key)) near.set(i.key, { ...i, product: p.product });
-  const keys = [...near.keys()].slice(0, 100);
-  let issues = [];
-  if (keys.length) {
-    const r = await api.asUser().requestJira(route`/rest/api/3/issue/bulkfetch`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ issueIdsOrKeys: keys, fields: FIELDS.split(',') }) });
-    if (!r.ok) refuse(`Jira returned ${r.status} while reading the linked lots.`);
-    issues = (await r.json()).issues || [];
-  }
-  const lots = [];
-  for (const raw of issues) {
-    const issue = readIssue(raw);
-    const v = await evaluate(issue, basis, records[issue.key]?.signature);
-    if (v.state === 'out') continue;
-    const product = near.get(issue.key).product;
-    const waiting = work.find(w => w.product === product)?.items.filter(i => !i.done && /block/i.test(i.relation) && i.key !== issue.key) || [];
-    lots.push({ key: issue.key, summary: issue.summary, status: issue.status, done: issue.done, product, state: v.state, headline: v.headline,
-      checks: v.checks.filter(c => c.hold).map(c => ({ recallId: c.recallId, partId: c.partId, part: c.part, listed: c.listed, why: c.why, hold: c.hold, firm: c.firm, supplier: c.supplier })),
-      orders: waiting.map(i => ({ key: i.key, summary: i.summary })) });
-  }
+  const lots = await judgeNearby(work, basis, key => records[key]?.signature);
   const order = { hold: 0, stopped: 1, untied: 1, sign: 2, signed: 3, clear: 4 };
   lots.sort((a, b) => order[a.state] - order[b.state] || a.key.localeCompare(b.key, 'en', { numeric: true }));
   return { lots, products: work.map(w => ({ name: w.product, key: w.key, recalls: recallsOf.get(w.product), error: w.error || null, graphDown: !!w.graphDown })),

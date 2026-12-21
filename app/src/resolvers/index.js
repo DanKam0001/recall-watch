@@ -10,7 +10,7 @@ import { createCapa, isJiraAdmin, listProjects } from '../backend/jira';
 import { listRows, matchDetail } from '../backend/views';
 import { cloudIdOf, productKeys, productWork } from '../backend/graph';
 import { createDemoWork, isSampleWithoutKeys } from '../backend/demo';
-import { checkLot, gateBoard, gatePanel, lotListInfo, replaceLot, signRelease } from '../backend/gate';
+import { checkLot, gateBoard, gatePanel, lotListInfo, reachLots, replaceLot, signRelease } from '../backend/gate';
 
 const resolver = new Resolver();
 const MAX_CSV = 2_000_000;
@@ -67,8 +67,12 @@ define('getProductWork', async ({ payload, context }) => {
   const m = (await matchDetail(checkId(payload?.id))) || fail('That recall is no longer in the current matches.');
   const { items: parts } = await getChunked('parts');
   const products = productKeys(parts, m.products || []);
-  if (!products.length) return { products: [], noKeys: true };
-  return { products: await productWork(products, cloudIdOf(context)) };
+  if (!products.length) return { products: [], lots: [], noKeys: true };
+  const work = await productWork(products, cloudIdOf(context));
+  // The lot releases around these products, judged by the release gate's own check. If that read fails, the linked
+  // work still shows and the reach view says the lots couldn't be checked.
+  const reach = await reachLots(work).catch(e => ({ lots: [], problem: String(e.message || e).slice(0, 160) }));
+  return { products: work, lots: reach.lots, lotProblem: reach.problem || null };
 });
 
 define('getCleared', async () => {
