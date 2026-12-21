@@ -6,6 +6,25 @@ modules:
         function: resolver
       render: native
       title: Recall Watch
+  jira:workflowValidator:
+    - key: recall-release-gate
+      name: Recall Watch release gate
+      description: Stops a lot from being released while one of its component lots is on FDA's recalled list, or while a recall still needs a person to clear it.
+      function: release-gate
+      projectTypes:
+        - company-managed
+        - team-managed
+  jira:issueContext:
+    - key: recall-gate-panel
+      resource: gate-panel
+      resolver:
+        function: resolver
+      render: native
+      title: Recall Watch
+      label: Recall check
+      description: Checks this lot's component lots against FDA's recall lists.
+      dynamicProperties:
+        function: gate-badge
   scheduledTrigger:
     - key: recall-watch-daily
       function: scheduled-sync
@@ -17,14 +36,15 @@ modules:
   rovo:agent:
     - key: recall-watch-agent
       name: Recall Watch
-      description: Checks public FDA device recalls against your parts list and suppliers, explains each match and opens CAPA tickets in Jira.
+      description: Checks public FDA device and drug recalls against your parts list, says whether a lot is safe to release, and opens CAPA tickets in Jira.
       prompt: resource:agent-prompt;prompt.md
       conversationStarters:
         - Which recalls need review?
+        - Can we release this lot?
         - What's our exposure to Medline?
-        - Explain the highest-confidence recall match
         - Open a CAPA for the top recall
       actions:
+        - check-lot-release
         - list-recall-matches
         - get-recall-match
         - find-supplier-exposure
@@ -33,15 +53,37 @@ modules:
     - key: recall-watch-mcp
       name: Recall Watch MCP
       tools:
+        - check-lot-release
         - list-recall-matches
         - get-recall-match
         - find-supplier-exposure
   action:
+    - key: check-lot-release
+      name: Check a lot before release
+      function: check-lot-fn
+      actionVerb: GET
+      description: Checks component lots against FDA's recalled lot lists. Give a Jira work item key to check a whole kit lot the way the release gate does, or a part number and a lot number to check one component lot. Read only.
+      inputs:
+        workItemKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira key of the lot release to check, e.g. QMS-42
+        partNumber:
+          title: Part number
+          type: string
+          required: false
+          description: The company's own part number from its parts list, when checking one component lot
+        lotNumber:
+          title: Lot number
+          type: string
+          required: false
+          description: The component lot number to check, together with partNumber
     - key: list-recall-matches
       name: List recall matches
       function: list-matches
       actionVerb: GET
-      description: Lists FDA device recalls that match the company's parts, suppliers or own device types, with confidence and review status. Filter by level, review status, supplier or product.
+      description: Lists FDA device and drug recalls that match the company's parts, suppliers or own device types, with confidence and review status. Filter by level, review status, supplier or product.
       inputs:
         level:
           title: Level
@@ -117,9 +159,17 @@ modules:
       handler: index.supplierExposure
     - key: create-capa-fn
       handler: index.createCapa
+    - key: check-lot-fn
+      handler: index.checkLotRelease
+    - key: release-gate
+      handler: index.releaseGate
+    - key: gate-badge
+      handler: index.gateBadge
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: gate-panel
+    path: src/frontend/gatePanel.jsx
   - key: agent-prompt
     path: src/prompts
 permissions:
@@ -142,7 +192,7 @@ app:
   id: ari:cloud:ecosystem::app/90a36567-1515-4bbd-b8eb-ae11c252a1a3
   rovo:
     tag: recall
-    description: Matches FDA device recalls to your parts and suppliers, and opens CAPAs in Jira with the evidence.
+    description: Checks FDA recalls against your parts and stops lots with recalled components from shipping.
     keywords:
       - fda-recalls
       - capa

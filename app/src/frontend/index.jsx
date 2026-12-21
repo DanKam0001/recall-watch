@@ -4,14 +4,10 @@ import ForgeReconciler, {
   Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, SectionMessage, Select, Spinner,
   Stack, Tab, TabList, TabPanel, Tabs, Text, TextArea, Textfield, User, xcss, HorizontalBarChart,
 } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { call, clip } from './common';
+import { GateTab } from './gateBoard';
 
 // ---------- helpers ----------
-const call = async (name, payload) => {
-  const r = await invoke(name, payload);
-  if (r && r.error) throw new Error(r.error);
-  return r;
-};
 const pct = c => `${Math.round((c || 0) * 100)}%`;
 const LEVEL_APPEARANCE = { high: 'removed', review: 'moved', low: 'default' };
 const LEVEL_LABEL = { high: 'High', review: 'Review', low: 'Low' };
@@ -27,7 +23,6 @@ function ago(iso) {
   if (s < 129600) return `${Math.round(s / 3600)} h ago`;
   return `${Math.round(s / 86400)} days ago`;
 }
-const clip = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s || '');
 
 function decodeFile(f) {
   let d = f?.data || '';
@@ -50,6 +45,7 @@ const statCard = xcss({
   paddingBlock: 'space.150', paddingInline: 'space.200', minWidth: '160px', flexGrow: 1,
 });
 const quote = xcss({ backgroundColor: 'color.background.neutral', borderRadius: '4px', padding: 'space.150' });
+const lotBox = xcss({ width: '240px' });
 const tabPad = xcss({ paddingTop: 'space.200', width: '100%' });
 const page = xcss({ paddingTop: 'space.100', paddingBottom: 'space.400', maxWidth: '1400px' });
 
@@ -179,6 +175,34 @@ function ProductWork({ id, capaKey }) {
   );
 }
 
+// ---------- one lot against one recall ----------
+const VERDICT = { listed: ['error', 'Recalled'], all: ['error', 'Recalled'], 'not-listed': ['success', 'Not on the list'], unclear: ['warning', 'Can\'t tell'] };
+function LotCheck({ id, list }) {
+  const [lot, setLot] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState(null);
+  const check = async () => {
+    setBusy(true);
+    try { const r = await call('checkLot', { id, lot }); setRes({ lot: r.lot, ...r.results[0] }); } catch (e) { setRes({ error: e.message }); }
+    finally { setBusy(false); }
+  };
+  const says = !list ? 'FDA\'s lot list for this recall hasn\'t been read yet.'
+    : list.all ? 'FDA says every lot is affected.'
+      : list.count ? `FDA lists ${list.count.toLocaleString()} recalled lot${list.count === 1 ? '' : 's'}${list.open ? ', plus wording a person has to read' : ''}.` : 'FDA gives no lot numbers a computer can read here.';
+  return (
+    <Stack space="space.100">
+      <Label labelFor="lot-check">Got a lot number? Check it against this recall</Label>
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Box xcss={lotBox}><Textfield id="lot-check" value={lot} maxLength={40} onChange={e => setLot(e.target.value)} placeholder="Lot number from the label" /></Box>
+        <LoadingButton isLoading={busy} isDisabled={!lot.trim()} onClick={check}>Check lot</LoadingButton>
+        <Text size="small" color="color.text.subtle">{says}</Text>
+      </Inline>
+      {res?.error ? <Text color="color.text.danger">{res.error}</Text> : null}
+      {res && !res.error ? <SectionMessage appearance={(VERDICT[res.verdict] || VERDICT.unclear)[0]} title={`${res.lot}: ${(VERDICT[res.verdict] || VERDICT.unclear)[1]}`}><Text>{`${res.why.charAt(0).toUpperCase()}${res.why.slice(1)}.`}</Text></SectionMessage> : null}
+    </Stack>
+  );
+}
+
 // ---------- detail modal ----------
 function Detail({ id, onClose, onChanged, dismissReasons, settings, projects }) {
   const [m, setM] = useState(null);
@@ -211,7 +235,7 @@ function Detail({ id, onClose, onChanged, dismissReasons, settings, projects }) 
               <LevelLozenge m={m} />
               <Lozenge appearance={KIND_APPEARANCE[m.kind] || 'default'}>{m.kindLabel}</Lozenge>
               <Lozenge appearance={st.status === 'capa' ? 'success' : st.status === 'dismissed' ? 'default' : 'inprogress'}>{STATUS_LABEL[st.status] || st.status}</Lozenge>
-              <Text size="small" color="color.text.subtle">{`Posted ${m.posted} · initiated ${m.initiated || '?'} · FDA status: ${m.status || '?'} · product code ${m.productCode || '?'}`}</Text>
+              <Text size="small" color="color.text.subtle">{`Posted ${m.posted} · initiated ${m.initiated || '?'} · FDA status: ${m.status || '?'} · ${m.source === 'drug' ? 'FDA drug recall' : `product code ${m.productCode || '?'}`}`}</Text>
             </Inline>
             <Text weight="semibold">{m.title}</Text>
             <SectionMessage appearance={m.level === 'high' ? 'warning' : 'information'} title="Why Recall Watch flagged this">
@@ -235,6 +259,7 @@ function Detail({ id, onClose, onChanged, dismissReasons, settings, projects }) 
                 <Link href={m.fdaUrl} openNewTab>Open the FDA notice</Link>
                 <Text size="small" color="color.text.subtle">{`${m.recordCount} FDA record${m.recordCount === 1 ? '' : 's'} in this recall`}</Text>
               </Inline>
+              <LotCheck id={id} list={m.lotList} />
             </Stack>
             {st.jiraKey ? <SectionMessage appearance="success" title={`CAPA ${st.jiraKey} is open`}><Link href={`/browse/${st.jiraKey}`} openNewTab>{`Open ${st.jiraKey}`}</Link></SectionMessage> : null}
             {mode === 'dismiss' ? (
@@ -314,7 +339,7 @@ function PartsTab({ ov, reload, isAdmin }) {
     setBusy(true); setMsg(null);
     try {
       const r = await call('createDemoWork');
-      setMsg({ type: 'success', text: `Created ${r.created} demo work items and linked each product record (${r.records.map(x => x.key).join(', ')}). Open a recall on To review to see its linked work.` });
+      setMsg({ type: 'success', text: `Created ${r.created} demo work items and linked each product record (${r.records.map(x => x.key).join(', ')}). The Release gate tab shows the lots once the check finishes.` });
       await reload(); await load();
     } catch (e) { setMsg({ type: 'error', text: e.message }); }
     finally { setBusy(false); }
@@ -358,7 +383,7 @@ function PartsTab({ ov, reload, isAdmin }) {
         <Box xcss={card}>
           <Stack space="space.100">
             <Heading size="small">Trying it out? Add demo Jira work</Heading>
-            <Text>{'The sample list doesn\'t point at any Jira records yet, so the "work already linked" panel has nothing to show. This makes a product record for each sample product, plus a customer order it holds up and a lot release, all labelled recall-watch-demo so they are easy to find and delete.'}</Text>
+            <Text>{'The sample list doesn\'t point at any Jira records yet, so the release gate has no lots to check. This makes a product record for each sample product, a customer order it holds up and a lot release with its component lots. One Foley catheter lot is a real one from FDA\'s recall 98716. Everything is labelled recall-watch-demo, so it is easy to find and delete.'}</Text>
             {ov.settings.capaProject
               ? <Inline><LoadingButton isLoading={busy} onClick={makeDemoWork}>{`Create demo work items in ${ov.settings.capaProject}`}</LoadingButton></Inline>
               : <Text color="color.text.subtle">Choose a CAPA project in Settings first. The demo items go there.</Text>}
@@ -372,18 +397,20 @@ function PartsTab({ ov, reload, isAdmin }) {
 }
 
 // ---------- settings tab ----------
+const SIGNERS = [{ label: 'Anyone who can edit the lot\'s work item', value: 'edit' }, { label: 'Only project admins', value: 'projectAdmin' }];
 function SettingsTab({ ov, reload, projects }) {
   const s = ov.settings;
   const [project, setProject] = useState(s.capaProject ? { label: s.capaProject, value: s.capaProject } : null);
   const [issueType, setIssueType] = useState(s.capaIssueType || '');
   const [lookback, setLookback] = useState({ label: `${s.lookbackDays} days`, value: s.lookbackDays });
+  const [signers, setSigners] = useState(SIGNERS.find(x => x.value === s.gateSigners) || SIGNERS[0]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   if (!ov.isAdmin) return <SectionMessage appearance="information"><Text>Only Jira admins can change settings.</Text></SectionMessage>;
   const save = async () => {
     setBusy(true); setMsg(null);
     try {
-      const r = await call('saveSettings', { capaProject: project?.value || '', capaIssueType: issueType, lookbackDays: lookback.value });
+      const r = await call('saveSettings', { capaProject: project?.value || '', capaIssueType: issueType, lookbackDays: lookback.value, gateSigners: signers.value });
       setMsg({ type: 'success', text: r.sync ? 'Saved. Re-checking recalls for the new period.' : 'Saved.' });
       await reload();
     } catch (e) { setMsg({ type: 'error', text: e.message }); }
@@ -399,8 +426,11 @@ function SettingsTab({ ov, reload, projects }) {
         <Textfield id="set-type" value={issueType} onChange={e => setIssueType(e.target.value)} placeholder="CAPA, Task or Bug: first one that exists is used" />
         <Label labelFor="set-lookback">How far back to check FDA recalls</Label>
         <Select inputId="set-lookback" options={ov.lookbackOptions.map(d => ({ label: `${d} days`, value: d }))} value={lookback} onChange={setLookback} />
+        <Label labelFor="set-signers">Who can sign off a lot that needs a person</Label>
+        <Select inputId="set-signers" options={SIGNERS} value={signers} onChange={setSigners} />
+        <Text size="small" color="color.text.subtle">Nobody can sign off a lot that is on FDA&apos;s recalled list. It has to come out of the kit.</Text>
         <Inline><LoadingButton appearance="primary" isLoading={busy} onClick={save}>Save settings</LoadingButton></Inline>
-        <Text size="small" color="color.text.subtle">Recall Watch reads public openFDA device recall data once a day. Your parts list stays in this app's storage on Atlassian's platform; nothing about it is sent to FDA.</Text>
+        <Text size="small" color="color.text.subtle">Recall Watch reads public openFDA device and drug recall data once a day. Your parts list stays in this app's storage on Atlassian's platform; nothing about it is sent to FDA.</Text>
       </Stack>
     </Box>
   );
@@ -424,6 +454,7 @@ function ClearedTab({ count }) {
 }
 
 // ---------- app ----------
+const PARTS_TAB = 5;
 function App() {
   const [ov, setOv] = useState(null);
   const [err, setErr] = useState(null);
@@ -431,6 +462,7 @@ function App() {
   const [tab, setTab] = useState(0);
   const [busy, setBusy] = useState(false);
   const [projects, setProjects] = useState([]);
+  const [board, setBoard] = useState({ data: null, err: null, busy: false });
   const poll = useRef(null);
 
   const reload = useCallback(async () => {
@@ -438,6 +470,14 @@ function App() {
   }, []);
 
   useEffect(() => { reload(); call('getProjects').then(p => setProjects(Array.isArray(p) ? p : [])).catch(() => {}); }, [reload]);
+
+  const loadBoard = useCallback(async () => {
+    setBoard(b => ({ ...b, err: null, busy: true }));
+    try { setBoard({ data: await call('getGateBoard'), err: null, busy: false }); } catch (e) { setBoard({ data: null, err: e.message, busy: false }); }
+  }, []);
+  const partsAt = ov?.partsMeta?.savedAt;
+  const syncState = ov?.sync?.state;
+  useEffect(() => { if (partsAt && !['queued', 'running'].includes(syncState)) loadBoard(); }, [partsAt, syncState, loadBoard]);
 
   // While a sync runs, poll its status; reload everything when it finishes.
   useEffect(() => {
@@ -474,6 +514,11 @@ function App() {
   const high = toReview.filter(r => r.level === 'high').length;
   const newSince = toReview.filter(r => ov.sync?.startedAt && r.firstSeen && r.firstSeen >= ov.sync.startedAt).length;
 
+  const lots = board.data?.lots;
+  const recalled = (lots || []).filter(l => l.state === 'hold');
+  const gone = recalled.filter(l => l.done).length;
+  const stuck = recalled.length - gone;
+
   const bySupplier = Object.entries(toReview.reduce((acc, r) => {
     (r.suppliers.length ? r.suppliers : [r.products[0] ? `Your device: ${r.products[0]}` : 'Your devices']).forEach(s => { acc[s] = (acc[s] || 0) + 1; });
     return acc;
@@ -482,7 +527,7 @@ function App() {
   return (
     <Box xcss={page}>
       <Stack space="space.250">
-        <Text color="color.text.subtle">FDA device recalls checked every day against the parts you buy, the suppliers you buy from and the devices you make.</Text>
+        <Text color="color.text.subtle">Checks FDA device and drug recalls every day against the parts you buy, and stops a kit lot from being released with a recalled part inside.</Text>
         {err ? <SectionMessage appearance="error"><Text>{err}</Text></SectionMessage> : null}
         <SyncLine sync={ov.sync} partsMeta={ov.partsMeta} onSync={syncNow} busy={busy} isAdmin={ov.isAdmin} />
 
@@ -491,19 +536,20 @@ function App() {
             <EmptyState header="Add your parts list to start"
               description="Recall Watch needs to know what you buy and who from. Upload a CSV of your bill of materials, or try it with a sample list from a fictional kit maker."
               primaryAction={ov.isAdmin ? <LoadingButton appearance="primary" isLoading={busy} onClick={loadSample}>Try the sample list</LoadingButton> : null}
-              secondaryAction={<Button onClick={() => setTab(4)}>Upload my list</Button>} />
+              secondaryAction={<Button onClick={() => setTab(PARTS_TAB)}>Upload my list</Button>} />
           </Box>
         ) : (
           <Inline space="space.200" shouldWrap>
-            <Stat label="High-confidence matches to review" value={high} appearance={high ? 'removed' : null} hint="act first" />
-            <Stat label="All matches to review" value={toReview.length} appearance={newSince ? 'new' : null} hint={`${newSince} new`} />
-            <Stat label="CAPAs opened" value={capa.length} />
-            <Stat label="Checked, not affected" value={ov.clearedCount + dismissed.length} />
+            <Stat label="Kit lots with a recalled part, not released yet" value={lots ? stuck : '…'} appearance={stuck ? 'removed' : null} hint="stopped" />
+            <Stat label="Already released with a recalled part" value={lots ? gone : '…'} appearance={gone ? 'removed' : null} hint="act first" />
+            <Stat label="Strong recall matches to review" value={high} appearance={newSince ? 'new' : null} hint={`${newSince} new`} />
+            <Stat label="Recalls checked, not affected" value={ov.clearedCount + dismissed.length} />
           </Inline>
         )}
 
         <Tabs id="rw-tabs" selected={tab} onChange={setTab}>
           <TabList>
+            <Tab>{lots ? `Release gate (${lots.filter(l => !l.done && !['clear', 'signed'].includes(l.state)).length} on hold)` : 'Release gate'}</Tab>
             <Tab>{`To review (${toReview.length})`}</Tab>
             <Tab>{`CAPA opened (${capa.length})`}</Tab>
             <Tab>{`Dismissed (${dismissed.length})`}</Tab>
@@ -511,6 +557,7 @@ function App() {
             <Tab>Parts list</Tab>
             <Tab>Settings</Tab>
           </TabList>
+          <TabPanel><Box xcss={tabPad}>{ov.partsMeta ? <GateTab board={board.data} err={board.err} busy={board.busy} onReload={loadBoard} /> : <Text>Add a parts list first. Then every kit lot linked to your products is checked here.</Text>}</Box></TabPanel>
           <TabPanel>
             <Box xcss={tabPad}>
               <Stack space="space.200">

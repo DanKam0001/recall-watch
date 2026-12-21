@@ -3,7 +3,8 @@ import { kvs, WhereConditions } from '@forge/kvs';
 
 const CHUNK_CHARS = 150_000; // leaves headroom for multi-byte characters under the 240 KiB value limit
 
-export const DEFAULT_SETTINGS = { capaProject: '', capaIssueType: '', lookbackDays: 365 };
+export const DEFAULT_SETTINGS = { capaProject: '', capaIssueType: '', lookbackDays: 365, gateSigners: 'edit' };
+export const GATE_SIGNERS = ['edit', 'projectAdmin'];
 export const LOOKBACK_OPTIONS = [90, 180, 365, 730];
 
 export async function getSettings() {
@@ -16,6 +17,7 @@ export async function saveSettings(patch) {
   return next;
 }
 
+// `meta` is stored next to the chunks; pass a function to work it out from the chunks themselves.
 export async function putChunked(prefix, items, meta = {}) {
   const chunks = [];
   let cur = [], size = 2;
@@ -28,7 +30,7 @@ export async function putChunked(prefix, items, meta = {}) {
   const old = await kvs.get(`${prefix}:meta`);
   for (let i = 0; i < chunks.length; i++) await kvs.set(`${prefix}:${i}`, chunks[i]);
   for (let i = chunks.length; i < (old?.chunks || 0); i++) await kvs.delete(`${prefix}:${i}`);
-  const m = { ...meta, count: items.length, chunks: chunks.length, savedAt: new Date().toISOString() };
+  const m = { ...(typeof meta === 'function' ? meta(chunks) : meta), count: items.length, chunks: chunks.length, savedAt: new Date().toISOString() };
   await kvs.set(`${prefix}:meta`, m);
   return m;
 }

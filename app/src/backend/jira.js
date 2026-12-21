@@ -6,7 +6,7 @@ import { productKeys } from './graph';
 
 export const fdaUrl = m => (m.cfresId
   ? `https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=${encodeURIComponent(m.cfresId)}`
-  : 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm');
+  : `https://www.accessdata.fda.gov/scripts/ires/?Event=${encodeURIComponent(m.event || m.id)}`);
 
 export async function isJiraAdmin() {
   try {
@@ -95,7 +95,7 @@ export async function createCapa(id, accountId, { projectKey } = {}) {
   if (!res.ok) throw new Error(`Jira refused the ticket (${res.status}): ${(await res.text()).slice(0, 200)}`);
   const { key } = await res.json();
   const audit = { recallEvent: m.event, confidence: m.confidence, kind: m.kind, reasons: m.reasons,
-    parts: m.parts.map(p => p.id), createdBy: accountId, createdAt: new Date().toISOString(), source: 'openFDA device recall' };
+    parts: m.parts.map(p => p.id), createdBy: accountId, createdAt: new Date().toISOString(), source: m.source === 'drug' ? 'openFDA drug recall' : 'openFDA device recall' };
   await api.asUser().requestJira(route`/rest/api/3/issue/${key}/properties/recallwatch.audit`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(audit) }).catch(() => {});
   // Link to each affected product's record: keys from the last sync plus any added to the parts list since.

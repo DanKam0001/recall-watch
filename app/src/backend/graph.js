@@ -96,8 +96,8 @@ async function oneProduct(p, cloudId) {
   return { ...entry, items: mergeWork(itemsFrom(data, relationsOf(issue.fields)), direct) };
 }
 
-export async function productWork(products, cloudId) {
-  const list = products.filter(p => KEY.test(p.jiraKey)).slice(0, MAX_PRODUCTS);
+export async function productWork(products, cloudId, max = MAX_PRODUCTS) {
+  const list = products.filter(p => KEY.test(p.jiraKey)).slice(0, max);
   if (!list.length) return [];
   if (!cloudId) throw new Error('No site id in the request context.');
   return Promise.all(list.map(p => oneProduct(p, cloudId).catch(e => ({ product: p.name, key: p.jiraKey, items: [], error: String(e.message || e).slice(0, 160) }))));

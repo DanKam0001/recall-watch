@@ -21,8 +21,9 @@ export async function listRows() {
 }
 
 export async function matchDetail(id) {
-  const { items } = await getChunked('matches');
-  const m = items.find(x => x.id === String(id));
+  const byId = x => x.id === String(id);
+  // Strong matches that have left the look-back window still count for the release gate, so they can still be opened.
+  const m = (await getChunked('matches')).items.find(byId) || (await getChunked('aged')).items.find(byId);
   if (!m) return null;
   const s = (await allStates())[m.id] || { status: 'new', history: [] };
   return { ...m, kindLabel: kindLabel(m.kind), fdaUrl: fdaUrl(m), state: s };

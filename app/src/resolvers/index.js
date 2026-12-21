@@ -4,12 +4,13 @@ import Resolver from '@forge/resolver';
 import { parseCsv, validateRows, REQUIRED_COLUMNS, OPTIONAL_COLUMNS } from '../engine/csv';
 import { parseParts } from '../engine/match';
 import { SAMPLE_BOM_CSV, SAMPLE_BOM_NAME } from '../sample/sampleBom';
-import { getChunked, getMeta, getSettings, getSync, LOOKBACK_OPTIONS, putChunked, saveSettings, updateState, getState } from '../backend/store';
+import { GATE_SIGNERS, getChunked, getMeta, getSettings, getSync, LOOKBACK_OPTIONS, putChunked, saveSettings, updateState, getState } from '../backend/store';
 import { requestSync } from '../backend/sync';
 import { createCapa, isJiraAdmin, listProjects } from '../backend/jira';
 import { listRows, matchDetail } from '../backend/views';
 import { cloudIdOf, productKeys, productWork } from '../backend/graph';
 import { createDemoWork, isSampleWithoutKeys } from '../backend/demo';
+import { checkLot, gateBoard, gatePanel, lotListInfo, replaceLot, signRelease } from '../backend/gate';
 
 const resolver = new Resolver();
 const MAX_CSV = 2_000_000;
@@ -39,7 +40,27 @@ define('getOverview', async () => {
 
 define('getSync', () => getSync());
 
-define('getMatch', async ({ payload }) => (await matchDetail(checkId(payload?.id))) || fail('That recall is no longer in the current matches.'));
+define('getMatch', async ({ payload }) => {
+  const id = checkId(payload?.id);
+  const m = (await matchDetail(id)) || fail('That recall is no longer in the current matches.');
+  return { ...m, lotList: await lotListInfo(id) };
+});
+
+// ---------- release gate ----------
+// On a work item the key always comes from Jira's own context, never from the page, so one ticket can't act on another.
+const issueKeyOf = ctx => ctx?.extension?.issue?.key || fail('Open this from a Jira work item.');
+const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+
+define('getGate', ({ context }) => gatePanel(issueKeyOf(context)));
+
+define('signGate', ({ payload, context }) => signRelease(issueKeyOf(context), accountOf(context), clip(payload?.reason, 500), payload?.seen));
+
+define('replaceLot', ({ payload, context }) => replaceLot(issueKeyOf(context), accountOf(context),
+  { partId: clip(payload?.partId, 80), oldLot: clip(payload?.oldLot, 60), newLot: clip(payload?.newLot, 60) }));
+
+define('getGateBoard', ({ context }) => gateBoard(cloudIdOf(context)));
+
+define('checkLot', ({ payload }) => checkLot({ recallId: checkId(payload?.id), lot: clip(payload?.lot, 60) }));
 
 // Teamwork Graph: open work linked to each affected product's Jira record (needs a jira_key column in the parts list).
 define('getProductWork', async ({ payload, context }) => {
@@ -113,6 +134,10 @@ define('saveSettings', async ({ payload, context }) => {
     const d = Number(payload.lookbackDays);
     if (!LOOKBACK_OPTIONS.includes(d)) fail('Pick one of the offered look-back periods.');
     patch.lookbackDays = d;
+  }
+  if (payload?.gateSigners !== undefined) {
+    if (!GATE_SIGNERS.includes(payload.gateSigners)) fail('Pick who can sign off a release.');
+    patch.gateSigners = payload.gateSigners;
   }
   const settings = await saveSettings(patch);
   const sync = patch.lookbackDays && patch.lookbackDays !== before.lookbackDays ? await requestSync('lookback-changed', accountOf(context)) : null;

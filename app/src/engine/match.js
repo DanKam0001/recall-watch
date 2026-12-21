@@ -198,7 +198,7 @@ export function matchRecalls(recalls, parts) {
       e = { id: String(key), event: r.res_event_number, posted: r.event_date_posted, initiated: r.event_date_initiated,
         firm: r.recalling_firm, productCode: r.product_code, title: titleOf(r.product_description),
         reason: clip(r.reason_for_recall, 1200), rootCause: r.root_cause_description || '', action: clip(r.action, 600),
-        status: r.recall_status, cfresId: r.cfres_id, records: [], hits: [] };
+        status: r.recall_status, cfresId: r.cfres_id, ...(r.source ? { source: r.source } : {}), records: [], hits: [] };
       events.set(key, e);
     }
     if (e.records.length < 25) e.records.push({ res: r.product_res_number, cfresId: r.cfres_id, code: r.product_code,
@@ -215,7 +215,7 @@ export function matchRecalls(recalls, parts) {
     const partHits = real.filter(h => h.part);
     const lookHits = real.filter(h => h.kind === 'lookalike');
     const affected = new Map();
-    for (const h of partHits) if (!affected.has(h.part.id)) affected.set(h.part.id, h.part);
+    for (const h of partHits) if (!affected.has(h.part.id)) affected.set(h.part.id, { ...h.part, level: LEVEL(h.score) });
     const prodNames = [...new Set([...partHits.map(h => h.part.product), ...lookHits.map(h => h.product.name)])].filter(Boolean);
     delete e.hits;
     out.push({
@@ -224,7 +224,7 @@ export function matchRecalls(recalls, parts) {
       confidence: Math.round(top.score * 100) / 100,
       level: top.kind === 'near-miss' ? 'cleared' : LEVEL(top.score),
       reasons: [...new Set(shown.flatMap(h => h.reasons))].slice(0, 8),
-      parts: [...affected.values()].map(p => ({ id: p.id, description: p.description, supplier: p.supplier, product: p.product })),
+      parts: [...affected.values()].map(p => ({ id: p.id, description: p.description, supplier: p.supplier, product: p.product, level: p.level })),
       products: prodNames,
       jiraKeys: [...new Set(parts.filter(p => prodNames.includes(p.product)).map(p => p.jiraKey).filter(Boolean))],
     });

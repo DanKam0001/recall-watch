@@ -1,0 +1,798 @@
+[
+ {
+  "kit_event": "97650",
+  "kit_maker": "Medline",
+  "supplier": "Baxter",
+  "part": "Clearlink IV administration set",
+  "supplier_events": [
+   "97604",
+   "97447"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "97676",
+  "kit_maker": "Theken",
+  "supplier": "BioPro",
+  "part": "bipolar hip femoral head component",
+  "supplier_events": [
+   "97605"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "97846",
+  "kit_maker": "Medline",
+  "supplier": "Stryker",
+  "part": "SafeAir smoke evacuation pencil",
+  "supplier_events": [],
+  "why_no_supplier_event": "No Stryker SafeAir smoke evacuation pencil recall in the list"
+ },
+ {
+  "kit_event": "97968",
+  "kit_maker": "Medline",
+  "supplier": "BD",
+  "part": "BD Luer tip cap",
+  "supplier_events": [
+   "97737"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "96110",
+  "kit_maker": "Medline",
+  "supplier": null,
+  "part": "procedure and surgical face masks",
+  "supplier_events": [],
+  "why_no_supplier_event": "No face mask bioburden recall in the list"
+ },
+ {
+  "kit_event": "96094",
+  "kit_maker": "ROi CPS",
+  "supplier": "Mercury Medical",
+  "supplier_filled_in": true,
+  "part": "Neo-Tee infant T-piece resuscitator",
+  "supplier_events": [
+   "95967"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "96163",
+  "kit_maker": "Medline",
+  "supplier": "Coloplast",
+  "part": "Foley urinary catheter",
+  "supplier_events": [
+   "95895"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "96188",
+  "kit_maker": "Medline",
+  "supplier": "Hollister",
+  "supplier_filled_in": true,
+  "part": "adhesive skin barrier",
+  "supplier_events": [
+   "96181"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "96443",
+  "kit_maker": "Medline",
+  "supplier": "Medtronic",
+  "part": "aortic root cannula",
+  "supplier_events": [
+   "96259"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "96472",
+  "kit_maker": "Medline",
+  "supplier": "Smiths Medical",
+  "part": "oral/nasal endotracheal tube",
+  "supplier_events": [
+   "96263"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "96731",
+  "kit_maker": "AVID Medical",
+  "supplier": "Ethicon",
+  "part": "Ethicon PDS, PROLENE, ETHIBOND sutures",
+  "supplier_events": [
+   "96461"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "96821",
+  "kit_maker": "Medline",
+  "supplier": "Integra LifeSciences",
+  "part": "Codman disposable cranial perforator",
+  "supplier_events": [
+   "96694"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "97154",
+  "kit_maker": "Medline",
+  "supplier": "BD",
+  "part": "ChloraPrep Clear 1 mL applicator",
+  "supplier_events": [
+   "96879"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "97169",
+  "kit_maker": "Medline",
+  "supplier": "ICU Medical",
+  "part": "SwabCap disinfecting cap",
+  "supplier_events": [
+   "96903"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "97371",
+  "kit_maker": "Medline",
+  "supplier": "Stryker",
+  "part": "Color Cuff disposable tourniquet cuff",
+  "supplier_events": [
+   "97133"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "97388",
+  "kit_maker": "Medline",
+  "supplier": "BD",
+  "part": "SureStep Foley tray system",
+  "supplier_events": [
+   "97273"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99821",
+  "kit_maker": "Intellijoint",
+  "supplier": "Apple",
+  "part": "15-inch MacBook Pro battery",
+  "supplier_events": [],
+  "why_no_supplier_event": "Apple battery recall is not an FDA device recall in the list"
+ },
+ {
+  "kit_event": "99948",
+  "kit_maker": "Integrated Medcraft",
+  "supplier": "SafeGuard Medical",
+  "part": "wound dressing with sterile pad",
+  "supplier_events": [
+   "99814"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99888",
+  "kit_maker": "Medline",
+  "supplier": "CONMED",
+  "part": "AirSeal access port",
+  "supplier_events": [
+   "98854"
+  ],
+  "feed": "device",
+  "seen_while_building": true
+ },
+ {
+  "kit_event": "100058",
+  "kit_maker": "Cardinal Health",
+  "supplier": "BD",
+  "part": "Alaris pump infusion set",
+  "supplier_events": [
+   "99298"
+  ],
+  "feed": "device",
+  "seen_while_building": true
+ },
+ {
+  "kit_event": "100064",
+  "kit_maker": "Cardinal Health",
+  "supplier": "BD",
+  "part": "Alaris pump infusion set",
+  "supplier_events": [
+   "99298"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "100112",
+  "kit_maker": "Medline",
+  "supplier": "BD",
+  "supplier_filled_in": true,
+  "part": "CliniClean pericare wipes",
+  "supplier_events": [
+   "98840"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "100216",
+  "kit_maker": "IMRIS",
+  "supplier": "Baxter",
+  "part": "TruSystem surgical table",
+  "supplier_events": [
+   "100117",
+   "99826"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "100062",
+  "kit_maker": "Cardinal Health",
+  "supplier": "WelMed",
+  "part": "IV extension tubing set",
+  "supplier_events": [],
+  "why_no_supplier_event": "No WelMed extension tubing recall in the list"
+ },
+ {
+  "kit_event": "100182",
+  "kit_maker": "Medline",
+  "supplier": "Stryker",
+  "supplier_filled_in": true,
+  "part": "reprocessed surgical device component",
+  "supplier_events": [
+   "99634"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "100175",
+  "kit_maker": "Medline",
+  "supplier": "ICU Medical",
+  "part": "IV tubing set drip chamber",
+  "supplier_events": [
+   "99058"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98154",
+  "kit_maker": "Medline",
+  "supplier": "B. Braun",
+  "part": "B. Braun IV administration set",
+  "supplier_events": [
+   "97816"
+  ],
+  "feed": "device",
+  "seen_while_building": true
+ },
+ {
+  "kit_event": "98226",
+  "kit_maker": "Medline",
+  "supplier": "Ferndale Laboratories",
+  "supplier_filled_in": true,
+  "part": "MASTISOL liquid adhesive",
+  "supplier_events": [
+   "98035"
+  ],
+  "feed": "device",
+  "seen_while_building": true
+ },
+ {
+  "kit_event": "98245",
+  "kit_maker": "LSL Healthcare",
+  "supplier": "BD",
+  "part": "ChloraPrep Triple Swabstick applicator",
+  "supplier_events": [
+   "98142"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "98284",
+  "kit_maker": "Medline",
+  "supplier": "BD",
+  "part": "ChloraPrep Triple Swabstick applicator",
+  "supplier_events": [
+   "98142"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "98266",
+  "kit_maker": "Steris",
+  "supplier": "Barco",
+  "part": "Barco MNA network adapter",
+  "supplier_events": [
+   "96885"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98412",
+  "kit_maker": "Boston Scientific",
+  "supplier": "BD",
+  "part": "ChloraPrep Triple Swabstick applicator",
+  "supplier_events": [
+   "98142"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "98437",
+  "kit_maker": "Medline",
+  "supplier": "Cardinal Health",
+  "part": "Aqua-Seal chest drainage unit",
+  "supplier_events": [
+   "98228"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98530",
+  "kit_maker": "Medline",
+  "supplier": "Olympus",
+  "part": "single-use biopsy valve",
+  "supplier_events": [
+   "98240"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98618",
+  "kit_maker": "Arrow International",
+  "supplier": "Ferndale Laboratories",
+  "part": "MASTISOL liquid adhesive",
+  "supplier_events": [
+   "98035"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98631",
+  "kit_maker": "LSL Healthcare",
+  "supplier": "Cardinal Health",
+  "part": "Webcol large alcohol prep pad",
+  "supplier_events": [
+   "98503"
+  ],
+  "feed": "drug",
+  "supplier_filled_in": true
+ },
+ {
+  "kit_event": "98697",
+  "kit_maker": "North American Rescue",
+  "supplier": "Trividia Health",
+  "part": "TRUE Metrix PRO glucose meter",
+  "supplier_events": [
+   "98317",
+   "97747"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98720",
+  "kit_maker": "American Contract Systems",
+  "supplier": "Medline",
+  "part": "Namic angiographic control syringe",
+  "supplier_events": [
+   "98598"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98692",
+  "kit_maker": "Medline",
+  "supplier": "Cardinal Health",
+  "part": "Webcol large alcohol prep pad",
+  "supplier_events": [
+   "98503"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "98741",
+  "kit_maker": "Windstone Medical Packaging",
+  "supplier": "Medline",
+  "part": "Namic angiographic control syringe",
+  "supplier_events": [
+   "98598"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98745",
+  "kit_maker": "Arrow International",
+  "supplier": "Merit Medical",
+  "part": "16F splittable sheath introducer",
+  "supplier_events": [
+   "98464"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98837",
+  "kit_maker": "Medline",
+  "supplier": "Huons",
+  "part": "bupivacaine in dextrose injection",
+  "supplier_events": [],
+  "why_no_supplier_event": "Huons bupivacaine is a drug recall"
+ },
+ {
+  "kit_event": "98842",
+  "kit_maker": "BD",
+  "supplier": "Huons",
+  "part": "bupivacaine in dextrose injection",
+  "supplier_events": [],
+  "why_no_supplier_event": "Huons bupivacaine is a drug recall"
+ },
+ {
+  "kit_event": "98866",
+  "kit_maker": "Medline",
+  "supplier": "Cardinal Health",
+  "part": "Monoject 1 mL tuberculin syringe",
+  "supplier_events": [
+   "98534"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98862",
+  "kit_maker": "B. Braun",
+  "supplier": "Ferndale Laboratories",
+  "part": "MASTISOL liquid adhesive",
+  "supplier_events": [
+   "98035"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "98838",
+  "kit_maker": "B. Braun",
+  "supplier": "Huons",
+  "part": "bupivacaine in dextrose injection",
+  "supplier_events": [],
+  "why_no_supplier_event": "Huons bupivacaine is a drug recall"
+ },
+ {
+  "kit_event": "98957",
+  "kit_maker": "Windstone",
+  "supplier": "Huons",
+  "part": "lidocaine HCl injection vial",
+  "supplier_events": [
+   "98976"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "98907",
+  "kit_maker": "Avanos",
+  "supplier": "Spectra Medical Devices",
+  "part": "lidocaine hydrochloride injection",
+  "supplier_events": [
+   "98976"
+  ],
+  "feed": "drug",
+  "supplier_filled_in": true
+ },
+ {
+  "kit_event": "98793",
+  "kit_maker": "Arrow",
+  "supplier": "Huons",
+  "part": "lidocaine hydrochloride injection",
+  "supplier_events": [
+   "98976"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "98793",
+  "kit_maker": "Arrow",
+  "supplier": "Huons",
+  "part": "bupivacaine hydrochloride injection",
+  "supplier_events": [],
+  "why_no_supplier_event": "Huons bupivacaine is a drug recall"
+ },
+ {
+  "kit_event": "98793",
+  "kit_maker": "Arrow",
+  "supplier": "Huons",
+  "part": "sodium chloride 0.9% injection",
+  "supplier_events": [
+   "98724"
+  ],
+  "feed": "drug",
+  "supplier_filled_in": true
+ },
+ {
+  "kit_event": "98951",
+  "kit_maker": "Medline",
+  "supplier": "Ferndale Laboratories",
+  "part": "Mastisol liquid adhesive",
+  "supplier_events": [
+   "98035"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99043",
+  "kit_maker": "Medline",
+  "supplier": "Arrow",
+  "part": "Arrow kit with lidocaine",
+  "supplier_events": [
+   "98793"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99162",
+  "kit_maker": "Medline",
+  "supplier": "Huons",
+  "part": "lidocaine HCl injection ampule",
+  "supplier_events": [
+   "98976"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "99209",
+  "kit_maker": "Medline",
+  "supplier": "BD",
+  "part": "Swan-Ganz catheter",
+  "supplier_events": [
+   "98603"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99189",
+  "kit_maker": "Windstone",
+  "supplier": "Cardinal Health",
+  "part": "Webcol large alcohol prep pad",
+  "supplier_events": [],
+  "why_no_supplier_event": "No Cardinal Health recall of Webcol prep pads appears; 98631 and 98692 are kit-maker recalls."
+ },
+ {
+  "kit_event": "99096",
+  "kit_maker": "Bard",
+  "supplier": "Huons",
+  "part": "lidocaine HCl injection ampule",
+  "supplier_events": [
+   "98976"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "99196",
+  "kit_maker": "Medline",
+  "supplier": "Medtronic",
+  "part": "Mon-a-Therm temperature probe",
+  "supplier_events": [
+   "98859"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99069",
+  "kit_maker": "Argon",
+  "supplier": "Spectra Medical Devices",
+  "part": "lidocaine HCl injection ampule",
+  "supplier_events": [
+   "98976"
+  ],
+  "feed": "drug",
+  "supplier_filled_in": true
+ },
+ {
+  "kit_event": "99336",
+  "kit_maker": "Boston Scientific",
+  "supplier": "Medline",
+  "part": "Namic angiographic control syringe",
+  "supplier_events": [
+   "98598",
+   "98601"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99318",
+  "kit_maker": "Medline",
+  "supplier": "Zimmer Biomet",
+  "part": "cement mixing bowl and spatula",
+  "supplier_events": [
+   "98665"
+  ],
+  "feed": "device",
+  "seen_while_building": true
+ },
+ {
+  "kit_event": "99290",
+  "kit_maker": "Medline",
+  "supplier": "B. Braun",
+  "part": "B. Braun kit with bupivacaine",
+  "supplier_events": [
+   "98838"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99297",
+  "kit_maker": "Medline",
+  "supplier": "ICU Medical",
+  "part": "ICU Medical pain management kit",
+  "supplier_events": [],
+  "why_no_supplier_event": "No ICU Medical recall of a bupivacaine pain kit appears in the list."
+ },
+ {
+  "kit_event": "99301",
+  "kit_maker": "Medline",
+  "supplier": "Bard",
+  "part": "Bard Silastic Foley catheter",
+  "supplier_events": [
+   "98716"
+  ],
+  "feed": "device",
+  "seen_while_building": true
+ },
+ {
+  "kit_event": "99329",
+  "kit_maker": "Medline",
+  "supplier": "BD",
+  "part": "PurPrep skin antiseptic applicator",
+  "supplier_events": [
+   "98790"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "99337",
+  "kit_maker": "Medical Action",
+  "supplier": "Medline",
+  "part": "Namic angiographic manifold",
+  "supplier_events": [
+   "98735"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99339",
+  "kit_maker": "AVID",
+  "supplier": "Medline",
+  "part": "Namic angiographic manifold",
+  "supplier_events": [
+   "98735"
+  ],
+  "feed": "device",
+  "seen_while_building": true
+ },
+ {
+  "kit_event": "99323",
+  "kit_maker": "Windstone",
+  "supplier": "Medicom",
+  "part": "Ritmed neurological sponge",
+  "supplier_events": [
+   "99006"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99347",
+  "kit_maker": "Windstone",
+  "supplier": "Elevaris",
+  "part": "lidocaine HCl injection ampule",
+  "supplier_events": [],
+  "why_no_supplier_event": "The Elevaris lidocaine recall is a drug recall; 98777 is sodium chloride, not lidocaine."
+ },
+ {
+  "kit_event": "99380",
+  "kit_maker": "Cardinal Health",
+  "supplier": "Medicom",
+  "part": "Ritmed neurological sponge",
+  "supplier_events": [
+   "99006"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99534",
+  "kit_maker": "Bard Access Systems",
+  "supplier": "Spectra Medical Devices",
+  "supplier_filled_in": true,
+  "part": "0.9% sodium chloride ampule",
+  "supplier_events": [
+   "98777"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99482",
+  "kit_maker": "American Contract Systems",
+  "supplier": "Medicom",
+  "part": "Ritmed neurological sponge",
+  "supplier_events": [
+   "99006"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99507",
+  "kit_maker": "Medline",
+  "supplier": null,
+  "part": "potentially contaminated kit component",
+  "supplier_events": [],
+  "why_no_supplier_event": "The component is unidentified, so no upstream event can be matched with confidence."
+ },
+ {
+  "kit_event": "99469",
+  "kit_maker": "AVID Medical",
+  "supplier": "Medicom",
+  "part": "Ritmed neurological sponge",
+  "supplier_events": [
+   "99006"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99561",
+  "kit_maker": "Medline",
+  "supplier": "BD",
+  "part": "ChloraPrep Clear 1 mL applicator",
+  "supplier_events": [
+   "99377"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "99613",
+  "kit_maker": "Medical Action Industries",
+  "supplier": "Spectra Medical Devices",
+  "supplier_filled_in": true,
+  "part": "0.9% sodium chloride ampule",
+  "supplier_events": [
+   "98777"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99758",
+  "kit_maker": "AVID Medical",
+  "supplier": "Spectra Medical",
+  "part": "0.9% sodium chloride ampule",
+  "supplier_events": [
+   "98777"
+  ],
+  "feed": "device"
+ },
+ {
+  "kit_event": "99628",
+  "kit_maker": "Medical Action Industries",
+  "supplier": "BD",
+  "part": "ChloraPrep Clear 1 mL applicator",
+  "supplier_events": [
+   "99377"
+  ],
+  "feed": "drug"
+ },
+ {
+  "kit_event": "99729",
+  "kit_maker": "Medline",
+  "supplier": "Healthmark",
+  "part": "instrument channel cleaning brush",
+  "supplier_events": [],
+  "why_no_supplier_event": "No Healthmark channel brush recall appears in the list."
+ },
+ {
+  "kit_event": "99759",
+  "kit_maker": "American Contract Systems",
+  "supplier": "BD",
+  "part": "CliniClean pericare wipes",
+  "supplier_events": [
+   "98840"
+  ],
+  "feed": "device"
+ }
+]

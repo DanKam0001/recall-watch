@@ -1,12 +1,15 @@
-// openFDA device recall API (public, no key). One page of 1000 records can be 30 MB because code_info lists every
-// lot number, so records are slimmed as each page arrives and only identifier tokens we care about are kept.
+// openFDA recalls (public, no key), from both feeds: devices, and drugs, because kits also carry lidocaine, saline and
+// prep pads. One page of 1000 records can be 30 MB because code_info lists every lot number, so records are slimmed as
+// each page arrives and only identifier tokens we care about are kept.
 import api from '@forge/api';
+import { fromDrug } from '../engine/drug.js';
 
-const BASE = 'https://api.fda.gov/device/recall.json';
+const DEVICE = 'https://api.fda.gov/device/recall.json';
+const DRUG = 'https://api.fda.gov/drug/enforcement.json';
 const PAGE = 500;
 const KEEP = ['cfres_id', 'product_res_number', 'res_event_number', 'event_date_posted', 'event_date_initiated',
   'recall_status', 'recalling_firm', 'product_code', 'k_numbers', 'product_description', 'reason_for_recall',
-  'root_cause_description', 'action', 'product_quantity'];
+  'root_cause_description', 'action', 'product_quantity', 'source'];
 
 const day = d => d.toISOString().slice(0, 10);
 
@@ -38,16 +41,37 @@ async function getJson(url, tries = 3) {
   }
 }
 
-// Fetch every recall posted in the window. Returns slimmed records and the total openFDA reported.
+// Fetch every recall posted in the window, devices then drugs. Returns slimmed records and the totals openFDA reported.
 export async function fetchRecalls({ from, to }, wantedIds = new Set(), onPage = () => {}) {
-  const search = `event_date_posted:[${from}+TO+${to}]`;
   const out = [];
-  let total = Infinity;
-  for (let skip = 0; skip < total && skip <= 25000; skip += PAGE) {
-    const json = await getJson(`${BASE}?search=${search}&limit=${PAGE}&skip=${skip}`);
-    total = json.meta?.results?.total ?? 0;
-    for (const r of json.results || []) out.push(slim(r, wantedIds));
-    await onPage(out.length, total);
+  const totals = [];
+  for (const [base, field, read] of [[DEVICE, 'event_date_posted', r => r], [DRUG, 'report_date', fromDrug]]) {
+    const before = totals.reduce((a, b) => a + b, 0);
+    let total = Infinity;
+    for (let skip = 0; skip < total && skip <= 25000; skip += PAGE) {
+      const json = await getJson(`${base}?search=${field}:[${from}+TO+${to}]&limit=${PAGE}&skip=${skip}`);
+      total = json.meta?.results?.total ?? 0;
+      for (const r of json.results || []) out.push(slim(read(r), wantedIds));
+      await onPage(out.length, before + total);
+    }
+    totals.push(total === Infinity ? 0 : total);
   }
-  return { records: out, total: total === Infinity ? 0 : total };
+  return { records: out, total: totals[0] + totals[1], drugTotal: totals[1] };
+}
+
+// The full lot text of one recall event, which the main fetch drops. Up to 1,000 records a feed; `partial` says if that cut
+// it short. FDA numbers device and drug events from one sequence, and one event can have records in both feeds.
+export async function fetchCodeInfo(eventId) {
+  const texts = [];
+  let partial = false;
+  for (const [base, field, read] of [[DEVICE, 'res_event_number', r => r], [DRUG, 'event_id', fromDrug]]) {
+    let total = Infinity;
+    for (let skip = 0; skip < total && skip < 1000; skip += 100) {
+      const json = await getJson(`${base}?search=${field}:%22${encodeURIComponent(eventId)}%22&limit=100&skip=${skip}`);
+      total = json.meta?.results?.total ?? 0;
+      for (const r of json.results || []) texts.push(String(read(r).code_info || ''));
+    }
+    if (total > 1000) partial = true;
+  }
+  return { texts, partial };
 }
