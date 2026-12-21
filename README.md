@@ -33,8 +33,8 @@ the part, with no catalogue numbers. The cases are in [eval/cascades.json](eval/
 | Time from FDA posting the supplier's recall to FDA posting the kit recall | median 39 days |
 
 The honest limit: kit makers often start their recall before FDA posts it. Measured against the day the kit maker
-started its recall, the supplier's recall was public first in 23 of the 60 flagged chains, and the median is 6 days
-after the start. So Recall Watch doesn't promise to be first. It makes sure the link between the two recalls isn't
+started its recall, the supplier's recall was public first in 23 of the 60 flagged chains, with a median of 18 days' warning in those
+(range 1 to 117). Across all 60 the median is 6 days after the start. So Recall Watch doesn't promise to be first. It makes sure the link between the two recalls isn't
 missed, and that no lot with a recalled component is released while the team works it out.
 
 The 7 misses, left as they are rather than tuned away: four Huons lidocaine chains, where FDA lists the importer
