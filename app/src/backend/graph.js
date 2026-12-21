@@ -68,15 +68,24 @@ export function mergeWork(graphItems, jiraItems) {
   return [...graphItems, ...extra].sort((a, b) => Number(a.done) - Number(b.done));
 }
 
-// The Preview graph answers HTTP 200 with an errors list when something is wrong, and now and then fails a read
-// that works a moment later, so check both and try once more before giving up.
-async function askGraph(ari) {
+// The Preview graph answers HTTP 200 with an errors list when something is wrong. Its most common error is
+// PERMISSION_RATE_LIMITED ("retry after a short delay", marked retryable), so wait a little longer before each new
+// try, with some jitter so two products read at once don't retry in step.
+export const GRAPH_WAITS_MS = [0, 700, 1600, 3000];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+export async function askGraph(ari, { ask, waits = GRAPH_WAITS_MS, wait = sleep } = {}) {
+  const call = ask || (() => api.asUser().requestTeamworkGraph(PRODUCT_WORK_QUERY, { id: ari }, 'recallwatch_productWork'));
   let last = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const g = await api.asUser().requestTeamworkGraph(PRODUCT_WORK_QUERY, { id: ari }, 'recallwatch_productWork');
+  for (let attempt = 0; attempt < waits.length; attempt++) {
+    if (waits[attempt]) await wait(waits[attempt] + Math.floor(Math.random() * 300));
+    const g = await call();
     const json = await g.json().catch(() => ({}));
     if (g.ok && !json.errors?.length && json.data?.jiraWorkItemHierarchy) return json.data;
     last = `${g.status} ${JSON.stringify(json.errors || '').slice(0, 300)}`;
+    // Any failure gets one more try (as before); after that, only one the graph calls retryable (or a 429/5xx).
+    const retryable = g.status === 429 || g.status >= 500 || (json.errors || []).some(e => e?.extensions?.retryable);
+    if (!retryable && attempt >= 1) break;
   }
   console.warn('teamwork graph', last);
   return null;

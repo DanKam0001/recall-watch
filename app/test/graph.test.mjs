@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { itemsFrom, relationsOf, jiraNeighbours, mergeWork, productKeys, PRODUCT_WORK_QUERY, cloudIdOf } from '../src/backend/graph.js';
+import { itemsFrom, relationsOf, jiraNeighbours, mergeWork, productKeys, PRODUCT_WORK_QUERY, cloudIdOf, askGraph } from '../src/backend/graph.js';
 
 const node = (key, summary, cat = 'new', status = 'To Do', type = 'Task') => ({ node: { key, summary, status: { name: status, statusCategory: { key: cat } }, assignee: { name: 'Ana' }, issueType: { name: type } } });
 
@@ -75,4 +75,31 @@ test('each row says whether the Teamwork Graph or only the Jira links returned i
   const graph = itemsFrom({ jiraWorkItemHierarchy: { edges: [node('QMS-5', 'Supplier audit')] } }, relationsOf(fields));
   const merged = mergeWork(graph, jiraNeighbours(fields));
   assert.deepEqual(merged.map(i => [i.key, i.via]), [['QMS-5', 'graph'], ['PROC-9', 'jira']]);
+});
+
+const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+const limited = { errors: [{ message: 'Permission checks are temporarily unavailable. Please retry after a short delay.', extensions: { code: 'PERMISSION_RATE_LIMITED', retryable: true } }] };
+const good = { data: { jiraWorkItemHierarchy: { edges: [] } } };
+
+test('a rate-limited graph read waits and tries again until it answers', async () => {
+  const answers = [reply(200, limited), reply(200, limited), reply(200, good)];
+  const waited = [];
+  const data = await askGraph('ari:x', { ask: async () => answers.shift(), wait: async ms => { waited.push(ms); } });
+  assert.deepEqual(data, good.data);
+  assert.equal(waited.length, 2);
+  assert.ok(waited[0] >= 700 && waited[1] >= 1600, 'each retry waits longer');
+});
+
+test('a graph error that is not retryable gets one more try, then stops', async () => {
+  let calls = 0;
+  const data = await askGraph('ari:x', { ask: async () => { calls++; return reply(200, { errors: [{ message: 'bad query' }] }); }, wait: async () => {} });
+  assert.equal(data, null);
+  assert.equal(calls, 2);
+});
+
+test('a graph that stays rate-limited gives up after the last wait', async () => {
+  let calls = 0;
+  const data = await askGraph('ari:x', { ask: async () => { calls++; return reply(200, limited); }, wait: async () => {} });
+  assert.equal(data, null);
+  assert.equal(calls, 4);
 });
